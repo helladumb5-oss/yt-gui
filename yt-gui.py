@@ -11,7 +11,7 @@ import shutil
 import mimetypes
 import urllib.request
 
-APP_VERSION = "1.1.2"
+APP_VERSION = "1.1.3"
 GITHUB_RAW_URL = "https://raw.githubusercontent.com/helladumb5-oss/yt-gui/main/yt-gui.py"
 PORT = 8420
 TMP_DIR = os.path.expanduser("~/Documents/.ytgui_tmp")
@@ -393,23 +393,54 @@ HTML_UI = f"""<!DOCTYPE html>
     color: var(--secondary);
     line-height: 1.45;
   }}
+  .shortcut-header {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }}
+  .shortcut-icon {{
+    width: 48px;
+    height: 48px;
+    background: #1C1C1E;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 13px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    flex-shrink: 0;
+  }}
+  .shortcut-icon .prompt {{
+    color: #FFFFFF;
+    font-family: Menlo, ui-monospace, monospace;
+    margin-right: 1px;
+  }}
+  .shortcut-icon .text-gui {{
+    color: #FF2D55;
+    font-style: italic;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.5px;
+  }}
   .shortcut-guide ol {{
-    margin: 6px 0 10px;
+    margin: 6px 0 12px;
     padding-left: 18px;
   }}
   .shortcut-actions {{
     display: flex;
     gap: 8px;
   }}
-  .shortcut-actions button, .shortcut-actions a {{
+  .shortcut-actions button {{
     flex: 1;
     border: none;
     border-radius: 10px;
-    padding: 9px 10px;
+    padding: 10px;
     font-size: 13px;
     font-weight: 600;
     text-align: center;
-    text-decoration: none;
     cursor: pointer;
   }}
   .shortcut-actions .copy-cmd-btn {{
@@ -529,6 +560,15 @@ HTML_UI = f"""<!DOCTYPE html>
       <div class="update-row no-border">
         <button class="link-btn" onclick="toggleShortcutGuide()">Add Shortcut to Home Screen</button>
         <div class="shortcut-guide" id="shortcut-guide">
+          <div class="shortcut-header">
+            <div class="shortcut-icon">
+              <span class="prompt">&gt;_</span><span class="text-gui">gui</span>
+            </div>
+            <div>
+              <strong style="color: var(--text);">Create Home Screen Shortcut</strong><br>
+              <span style="font-size: 12px; color: var(--secondary);">Using iOS Shortcuts app</span>
+            </div>
+          </div>
           <ol>
             <li>Open <strong>Shortcuts</strong> and tap <strong>+</strong>.</li>
             <li>Add <strong>a-Shell mini → Execute Command</strong>.</li>
@@ -537,7 +577,7 @@ HTML_UI = f"""<!DOCTYPE html>
           </ol>
           <div class="shortcut-actions">
             <button class="copy-cmd-btn" id="copy-cmd-btn" onclick="copyShortcutCmd()">Copy Command</button>
-            <a class="open-sc-btn" href="shortcuts://create-shortcut">Open Shortcuts</a>
+            <button class="open-sc-btn" onclick="openShortcutsApp()">Open Shortcuts</button>
           </div>
         </div>
       </div>
@@ -641,6 +681,12 @@ HTML_UI = f"""<!DOCTYPE html>
     }} catch (e) {{
       btn.innerText = 'Failed';
     }}
+  }}
+
+  async function openShortcutsApp() {{
+    try {{
+      await fetch('/open-shortcuts', {{ method: 'POST' }});
+    }} catch (e) {{}}
   }}
 
   const CHECK_SVG = '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
@@ -982,11 +1028,15 @@ def run_update_gui():
     state["gui_update_ok"] = False
     state["gui_update_log"] = "Checking GitHub..."
     try:
+        # Request only the first 2KB so check finishes instantly
         req = urllib.request.Request(
             GITHUB_RAW_URL,
-            headers={"User-Agent": f"yt-gui/{APP_VERSION}"},
+            headers={
+                "User-Agent": f"yt-gui/{APP_VERSION}",
+                "Range": "bytes=0-2048",
+            },
         )
-        with urllib.request.urlopen(req, timeout=8) as resp:
+        with urllib.request.urlopen(req, timeout=5) as resp:
             remote_code = resp.read().decode("utf-8")
 
         match = re.search(r'APP_VERSION\s*=\s*"([^"]+)"', remote_code)
@@ -1000,10 +1050,19 @@ def run_update_gui():
             state["gui_update_log"] = f"yt-gui is up to date ({APP_VERSION})"
             return
 
+        state["gui_update_log"] = f"Update found: {APP_VERSION} -> {latest}\nDownloading script..."
+        # Download full code only when an update exists
+        req_full = urllib.request.Request(
+            GITHUB_RAW_URL,
+            headers={"User-Agent": f"yt-gui/{APP_VERSION}"},
+        )
+        with urllib.request.urlopen(req_full, timeout=10) as resp:
+            full_code = resp.read().decode("utf-8")
+
         script_path = os.path.abspath(__file__)
         tmp_path = script_path + ".tmp"
         with open(tmp_path, "w", encoding="utf-8") as f:
-            f.write(remote_code)
+            f.write(full_code)
         os.replace(tmp_path, script_path)
 
         state["gui_update_ok"] = True
@@ -1086,6 +1145,12 @@ class Handler(http.server.BaseHTTPRequestHandler):
         elif self.path == "/share":
             ok, err = open_share_sheet(state.get("file", ""))
             self._json({"ok": ok, "error": err})
+        elif self.path == "/open-shortcuts":
+            try:
+                subprocess.Popen(["open", "shortcuts://"])
+                self._json({"ok": True})
+            except Exception:
+                self._json({"ok": False})
         elif self.path == "/copy-command":
             try:
                 subprocess.run(["pbcopy"], input="yt-gui", text=True, timeout=2)

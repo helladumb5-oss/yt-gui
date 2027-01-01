@@ -19,3 +19,5 @@ Install `yt-gui` with this command:
 ```sh
 curl -fsSL https://raw.githubusercontent.com/helladumb5-oss/yt-gui/main/install.sh | sh
 ```
+
+Once installed, typing yt-gui in the terminal will launch yt-gui. Alternatively, a shortcut can be set up to directly open yt-gui from the home screen.

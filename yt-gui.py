@@ -8,6 +8,7 @@ import sys
 import re
 import glob
 import shutil
+import base64
 import mimetypes
 import urllib.request
 
@@ -16,6 +17,191 @@ GITHUB_RAW_URL = "https://raw.githubusercontent.com/helladumb5-oss/yt-gui/main/y
 PORT = 8420
 TMP_DIR = os.path.expanduser("~/Documents/.ytgui_tmp")
 os.makedirs(TMP_DIR, exist_ok=True)
+
+ICON_PNG = base64.b64decode(
+"""
+iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAn0UlEQVR42u3de5xU5Z3n8ec5p+4N
+aiNKo4AiogEaEsWJgDJCBDqCCELb1S/dFcQYozHxEp04Yy4mOOuuZqJRN7q6yyTGaKwGWy5LQBEU
+CAgoKjQgF0FRbiIXobvu5zzzR++wBgWB86vqU92f9yv/ZF6TovpU1e/73B/dvXt3BQBoeyweAQAQ
+AAAAAgAAQAAAAAgAAAABAAAgAAAABAAAgAAAABAAAAACAABAAAAACAAAAAEAACAAAAAEAACAAAAA
+EAAAAAIAAEAAAAAIAAAAAQAAIAAAAAQAABAAAAACAABAAAAACAAAAAEAACAAAAAEAACAAAAAEAAA
+AAIAAEAAAAAIAAAAAQAAIAAAAAQAAIAAAAAQAAAAAgAAQAAAAAgAAAABAAAgAAAABAAAEAAAAAIA
+AEAAAAAIAAAAAQAAIAAAAAQAAIAAAAAQAAAAAgAAQAAAAAgAAAABAAAgAAAABAAAgAAAABAAAAAC
+AABAAAAACAAAAAEAACAAAAAEAACAAAAAAgAAQAAAAAgAAAABAAAgAAAABAAAgAAAABAAAAACAABA
+AAAACAAAAAEAACAAAAAEAACAAAAAEAAAAAIAAEAAAAAIAAAAAQAAIAAAAAQAAIAAAAACAABAAAAA
+CAAAAAEAACAAAAAEAACAAAAAEAAAAAIAAEAAAAAIAAAAAQAAIAAAAAQAAIAAAAAQAAAAAgAAQAAA
+AAgAAAABAAAgAAAABAAAgAAAABAAAEAAAAAIAAAAAQAAIAAAAAQAAIAAAAAQAAAAAgAAQAAAAAgA
+AAABAAAgAAAABAAAgAAAABAAAAACAABAAAAACAAAAAEAACAAAAAEAACAAAAAEAAAQAAAAAgAAAAB
+AAAgAAAABAAAgAAAABAAAAACAABAAAAACAAAAAEAACAAAAAEAACAAAAAEAAAAAIAAEAAAAAIAAAA
+AQAAIAAAAAQAAIAAAAAQAAAAAgAACAAAAAEAACAAAAAEAACAAAAAEAAAAAIAAEAAAAAIAAAAAQAA
+IAAAAAQAAIAAAAAQAAAAAgAAQAAAAKQEeAQA0LKG5PNTUimPL+Iq1a9du6TW9AAAoGT0dV3vL7LZ
+so6r+hMAANDyKh3H+4s02Pbx/k8IAABo6R6ASABYx13PCQAAaEkdjakwxvvrrKIHAAClRWT8x1Vq
+LT0AACgt/VpoBpgAAIDW0ANYffzjPwQAALSGADiBGWACAABaktQMMD0AACgxfVtuBpgAAIAWDQCJ
+GeAPTmgGmAAAgJbUUnuACQAAaOkeQMvNABMAANBiTjOmUwvtASYAAKAlSe0BXkcPAABKS8vOACul
+dPfu3b2/g9GjR1dVVSUSicWLF7sSfxIAoNBkbgQLh8MjR44cOXLkjh07pk2bNnXq1K1bt/JwAcDP
+hIeAOnfufNttty1YsOD5558fO3ZsJBLhEQOAP9nl5eXeX6V3797Dhw8/9F+11l26dKmqqrr++uu7
+dOmyZ8+eXbt28awBoDX3AA7Tvn37a6+9tr6+fu7cuTfeeGOHDh144gDQJgLgkJ49e953331vvvnm
+k08+OXToUPtEV60CAKQEivqPBQJVVVVVVVW7du2qr69PJBIffvghnwEAtOYewGE6der0gx/8YP78
++S+++GJ1dXUsFuOTAIAiK8gk8LE788wzhw8fPmHChLPOOmvv3r07duzgIwGA1twDOExZWVlNTc3U
+qVNfffXV73//+x07duSDAYA2EQCH9OjR49577126dOnTTz89fPhw5ooBoHACPnxPtm0PGzZs2LBh
+n332WX19fV1d3aZNm/ioAKA19wAO07Fjx5tuuumVV16ZOnVqPB4vKyvjAwMAsdZ2y04CH6POnTsP
+GzZs4sSJ3bt3//zzz7dt28YnBwCtuQdwmFgsNn78+L/85S/z58+/5ZZbOnXqxOcHACdM5jjo6urq
+hx56qMhv3XGcRYsWJRKJefPm5fN5PksUX4Ux33Scbq7bxXW7GtPZdWNKxYyJKhUxJq9URuvPtd6t
+9XatN1nWetteadufnujp7YCsQOm+ddu2hwwZMmTIkH379jXvK96wYQOfKArtVGOq8vkB+fyFrnvG
+UW+/CCkVMqa9MV2UuuAL//cPLWt+IPBqILDctk/gPsBBjvNcMunlT1hvWVd4nlH7SzL5bc8XWt0X
+ibwQDBbhU3s0nb4ql/P4IitsOy6xa1Xk0U0JhR4Ih9tuABxSXl4+adKkSZMmrVq1qq6ubsaMGQcP
+HqROQVbMmLH5/Khc7tuO43F58tmuOymbnZTNfmJZiWDwuWBw//H0Cao8F7K3PC+w1kr1lrj6abVV
+pFHoPhKXL66RWJgu9ejWSDy6VnUlZL9+/SZPnrxs2bLf/va3AwcO1HS0IeE0Y+7JZJY0NT2QTg/0
+XP2/qIvr3pXJLG5quieTKTvmy8H/0XMte9tzIevmuu0832aeV2p9Ufb6xIzp7puaK/LolFINEo9O
+JgC2bt26e/dun/xcI5HI2LFj//znPy9YsOBHP/pR586dKWE44cLxz5nMosbGW7LZkyR+tEf6V27J
+Zuc3NV15DFNZZ7ruWZ5r2UrPtaOPRD1db1m5onyO33BdkUon0gOolHh0aaU2+6cHsHz58kGDBt1y
+yy2vv/66f+4E7tat25133rlo0aI//vGPo0aNCoVCVDQcu1H5/Lymppuy2eJ8b04z5rFU6rfpdOyo
+STPIc/P/M623eq4dlRIjKg3F2uov8m4zSm2UqLkig1HrbNuReDJicwCO48ydO3fu3LkVFRU1NTXX
+XHPNmWee6YefsWVZgwcPHjx48P79+6dPn15XV7d27VqqG46inTEPp9NVLbG0bGwud57j3BSL7TjC
+AOYAH4z/KKFR7OIFgEh/Rajm9vHNYJQqxBzAzp07H3vsscsuu2zixIlz5szxzwLNU045ZcKECbNm
+zZo5c+b1119/8sknU+nwZee77oxksqrlvre9Xbcumex6hDLhffXISomyK9KMbSitGWChd+uf6Wgl
+tQ/gKE499dTx48fH4/FC/0PHK5vNzp07t66ubsmSJf4ZtkLLGprPP5FORws23H/stlnWuFhs99/3
+AyqMWdLY6PGVr4nFPHYCRN6Go1Rl+/aZwj/JoFJrDh70Ptbxs0jkec8rVkUenVLqqljMR5PAR7Fn
+z56nn3768ssvr62tffnll9PptE9+6qFQaPTo0c8+++zChQvvuOOOLl26UP7auKp8/qlUyg/VXyl1
+pus+nUodtsz7Hzz3S/ISAy8ibdiNlpUpypM833FERrpFegAisxE5udVTxVsGunz58rvuumvAgAH3
+33//unXr/POzP+OMM3784x+/8cYbzz333FVXXRX2vLcCpWh0Pv9EKhX001v6puP8NPN3RfIfPJeP
+tbbtvez2aXsTAI5S7/tm6GyD3OqpYu8DOHDgwLPPPjtq1KixY8e+8MILTU1NPvmxaa0HDRr06KOP
+Llu2bPLkyX379qUmth0DHOffUikf3j4xIZsd+IWScZHn8vGeb9axlNYEwCah/orMDLBcdrbYRrBV
+q1bdd999F1988b333vvOO+/45yd30kknXXfdddOnT589e/YNN9wgcloq/Ows1/19KuXPPfFaqZ+n
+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
+KrU4EFht2+9b1mbLOqB1o1IprYNKhY051ZjOxpzjupWOM8Bxusk1+Q/ZblkjY7EDjP6DAACO5H+k
+09fkWtswiaPUdbHYcu5+gTTmANCqPBYKpVvdH/WLSITqj0Kwy8vLeQpoNQ5qndF6sPRC/hb0eCj0
+DCt/QA8AOBZTQqGVraW9/Odg8JFwmM8UBABwTFylbo1Gd5b+fOkTodDPIxE+UBAAwHH4VOvvxWIH
+SzYDXKV+EYn8lrY/CADgBKy1rGtjsX0lmAE7tL42FnuOA39AAAAnbI1l1cRim0vq4pTZgcAVZWWs
++QEBAHj1gWVdFYvNLIXrc7dY1s3R6G3RKLu9UDQsA0Url9N6TjD4vm1f4LoniZ7NIGWf1g+Hw/dE
+o5u45RHFxU5gtBVRYyblcpOy2XLfxMBGy/pDKFQfDKb5eEAAAEWIgZpc7tpcrmcBTuw5Rge1fi0Q
+mBYM/o2xfhAAQPFVOs7V+fzl+Xy3YiXBDq0XBwJzAoHFgQCnOoMAAFreWa472HEudJxKxznHdQWH
+4Q9ovdmy1ljWCtteEQjsYHYXBADgWzFjerhuN2O6um4X1z3VmHJjyo05yZiIUkGlgsYElHKVymqd
+VSqnVFbrpFJ7td7T/B/L2qn1FsvabFmfUfFBAAAAfIhlZwBAAAAACAAAAAEAACAAAAAEAACAAAAA
+EAAAAAIAAEAAAAAIAAAAAQAAIAAAAAQAAIAAAAAQAAAAAgAAQAAAAAgAAAABAAAgAAAABAAAgAAA
+ABAAAEAAAAAIAAAAAQAAIAAAAAQAAIAAAAAQAAAAAgAAQAAAAAgAAAABAAAgAAAABAAAgAAAABAA
+AAACAABAAAAACAAAAAEAACAAAAAEAACAAAAAEAAAQADwCACAAAAAEAAAAAIAAEAAAAAIAAAAAQAA
+IAAAAAQAAIAAAAAQAAAAAgAAQAAAAAgAAAABAAAgAAAABAAAgAAAABAAAAACAABAAAAACAAAAAEA
+ACAAAIAAAAAQAAAAAgAAQAAAAAgAAAABAAAgAAAABAAAgAAAABAAAAACAABAAAAACAAAAAEAACAA
+AAAEAACAAAAAEAAAAAIAAEAAAAAIAAAAAQAAIAAAgAAAABAAAAACAABAAAAACAAAAAEAACAAAAAE
+AACAAAAAEAAAAAIAAEAAAAAIAAAAAQAAIAAAAAQAAIAAAAAQAAAAAgAAQAAAAAgAAAABAAAgAAAA
+BAAAEAAAAAIAAEAAAAAIAAAAAQAAIAAAAAQAAIAAAAAQAAAAAgAAQAAAAAgAAAABAAAgAAAABAAA
+gAAAABAAAAACAABAAAAACAAAAAEAACAAAAAEAAAQAAAAAgAAQAAAAAgAAAABAAAgAAAABAAAgAAA
+ABAAAAACAABAAAAACAAAAAEAACAAAAAEAACAAAAAEAAAAAIAAEAAAAAIAAAAAQAAIAAAAAQAAIAA
+AAACAABAAAAACAAAAAEAACAAAAAEAACgRP0HtWQ+Gp7TReIAAAAASUVORK5CYII=
+"""
+)
 
 
 def get_ytdlp_version():
@@ -402,28 +588,13 @@ HTML_UI = f"""<!DOCTYPE html>
   .shortcut-icon {{
     width: 48px;
     height: 48px;
-    background: #1C1C1E;
     border-radius: 11px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 900;
-    font-size: 13px;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    display: block;
     box-shadow: 0 2px 4px rgba(0,0,0,0.15);
     flex-shrink: 0;
-  }}
-  .shortcut-icon .prompt {{
-    color: #FFFFFF;
-    font-family: Menlo, ui-monospace, monospace;
-    margin-right: 1px;
-  }}
-  .shortcut-icon .text-gui {{
-    color: #FF2D55;
-    font-style: italic;
-    font-weight: 800;
-    font-size: 14px;
-    letter-spacing: -0.5px;
+    -webkit-touch-callout: default;
+    -webkit-user-select: none;
+    user-select: none;
   }}
   .shortcut-guide ol {{
     margin: 6px 0 12px;
@@ -561,17 +732,15 @@ HTML_UI = f"""<!DOCTYPE html>
         <button class="link-btn" onclick="toggleShortcutGuide()">Add Shortcut to Home Screen</button>
         <div class="shortcut-guide" id="shortcut-guide">
           <div class="shortcut-header">
-            <div class="shortcut-icon">
-              <span class="prompt">&gt;_</span><span class="text-gui">gui</span>
-            </div>
+            <img src="/icon.png" alt="yt-gui icon" class="shortcut-icon">
             <div>
               <strong style="color: var(--text);">Create Home Screen Shortcut</strong><br>
-              <span style="font-size: 12px; color: var(--secondary);">Using iOS Shortcuts app</span>
+              <span style="font-size: 12px; color: var(--secondary);">Long-press icon to save · iOS Shortcuts</span>
             </div>
           </div>
           <ol>
             <li>Open <strong>Shortcuts</strong> and tap <strong>+</strong>.</li>
-            <li>Add <strong>a-Shell mini → Execute Command</strong>.</li>
+            <li>Add <strong>a-Shell/a-Shell mini → Execute Command</strong>.</li>
             <li>Paste <code>yt-gui</code> as the command.</li>
             <li>Tap the shortcut title → <strong>Add to Home Screen</strong>.</li>
           </ol>
@@ -1028,7 +1197,6 @@ def run_update_gui():
     state["gui_update_ok"] = False
     state["gui_update_log"] = "Checking GitHub..."
     try:
-        # Request only the first 2KB so check finishes instantly
         req = urllib.request.Request(
             GITHUB_RAW_URL,
             headers={
@@ -1051,7 +1219,6 @@ def run_update_gui():
             return
 
         state["gui_update_log"] = f"Update found: {APP_VERSION} -> {latest}\nDownloading script..."
-        # Download full code only when an update exists
         req_full = urllib.request.Request(
             GITHUB_RAW_URL,
             headers={"User-Agent": f"yt-gui/{APP_VERSION}"},
@@ -1089,6 +1256,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.end_headers()
             self.wfile.write(HTML_UI.encode("utf-8"))
+        elif self.path == "/icon.png":
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(ICON_PNG)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.end_headers()
+            self.wfile.write(ICON_PNG)
         elif self.path == "/status":
             self._json(state)
         elif self.path == "/file":

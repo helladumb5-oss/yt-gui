@@ -12,7 +12,7 @@ import base64
 import mimetypes
 import urllib.request
 
-APP_VERSION = "1.1.3"
+APP_VERSION = "1.1.4"
 GITHUB_RAW_URL = "https://raw.githubusercontent.com/helladumb5-oss/yt-gui/main/yt-gui.py"
 PORT = 8420
 TMP_DIR = os.path.expanduser("~/Documents/.ytgui_tmp")
@@ -245,53 +245,92 @@ HTML_UI = f"""<!DOCTYPE html>
   :root {{
     --bg: #F2F2F7;
     --card: #FFFFFF;
-    --text: #000000;
-    --secondary: #8E8E93;
+    --text: #0A0A0C;
+    --secondary: #6E6E73;
+    --tertiary: #AEAEB2;
     --accent: #007AFF;
+    --accent-pressed: #0066D6;
     --danger: #FF3B30;
     --success: #34C759;
-    --border: rgba(60, 60, 67, 0.12);
+    --border: rgba(60, 60, 67, 0.10);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 0 0 0.5px rgba(0, 0, 0, 0.06);
     --segment-bg: rgba(118, 118, 128, 0.12);
     --segment-active: #FFFFFF;
+    --segment-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
     --switch-off: #E9E9EA;
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  }}
+  :root[data-theme="dark"] {{
+    --bg: #000000;
+    --card: #1C1C1E;
+    --text: #F5F5F7;
+    --secondary: #8E8E93;
+    --tertiary: #636366;
+    --accent: #0A84FF;
+    --accent-pressed: #2B95FF;
+    --danger: #FF453A;
+    --success: #30D158;
+    --border: rgba(255, 255, 255, 0.08);
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+    --segment-bg: rgba(118, 118, 128, 0.24);
+    --segment-active: #3A3A3C;
+    --segment-shadow: 0 1px 4px rgba(0, 0, 0, 0.32), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+    --switch-off: #39393D;
   }}
   @media (prefers-color-scheme: dark) {{
-    :root {{
+    :root:not([data-theme="light"]) {{
       --bg: #000000;
       --card: #1C1C1E;
-      --text: #FFFFFF;
+      --text: #F5F5F7;
       --secondary: #8E8E93;
+      --tertiary: #636366;
       --accent: #0A84FF;
+      --accent-pressed: #2B95FF;
       --danger: #FF453A;
       --success: #30D158;
-      --border: rgba(84, 84, 88, 0.45);
+      --border: rgba(255, 255, 255, 0.08);
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 0 0 0.5px rgba(255, 255, 255, 0.07);
       --segment-bg: rgba(118, 118, 128, 0.24);
-      --segment-active: #636366;
+      --segment-active: #3A3A3C;
+      --segment-shadow: 0 1px 4px rgba(0, 0, 0, 0.32), 0 0 0 0.5px rgba(255, 255, 255, 0.06);
       --switch-off: #39393D;
     }}
   }}
-  * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
-  body {{
+  * {{
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }}
+  html, body {{
+    min-height: 100dvh;
     margin: 0;
-    padding: env(safe-area-inset-top, 20px) 16px env(safe-area-inset-bottom, 20px);
+  }}
+  body {{
+    padding: env(safe-area-inset-top, 16px) 16px calc(env(safe-area-inset-bottom, 20px) + 12px);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif;
     background: var(--bg);
     color: var(--text);
     display: flex;
     flex-direction: column;
     align-items: center;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
   }}
-  .container {{ width: 100%; max-width: 440px; }}
+  .container {{
+    width: 100%;
+    max-width: 440px;
+  }}
   .header-row {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 16px 4px 20px;
+    margin: 14px 2px 18px;
   }}
   h1 {{
     font-size: 32px;
     font-weight: 700;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
     margin: 0;
   }}
   .icon-btn {{
@@ -305,12 +344,16 @@ HTML_UI = f"""<!DOCTYPE html>
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    box-shadow: var(--card-shadow);
+    transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out), background-color 220ms var(--ease-out);
   }}
-  .icon-btn:active {{ opacity: 0.7; }}
+  .icon-btn:active {{
+    transform: scale(0.92);
+    opacity: 0.78;
+  }}
   .icon-btn svg {{
-    width: 20px;
-    height: 20px;
+    width: 19px;
+    height: 19px;
     stroke: currentColor;
     stroke-width: 2;
     stroke-linecap: round;
@@ -319,14 +362,16 @@ HTML_UI = f"""<!DOCTYPE html>
   }}
   .card {{
     background: var(--card);
-    border-radius: 14px;
+    border-radius: 16px;
     overflow: hidden;
-    margin-bottom: 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--card-shadow);
+    transition: background-color 220ms var(--ease-out);
   }}
   .input-row {{
     display: flex;
     align-items: center;
-    padding: 12px 12px 12px 16px;
+    padding: 13px 12px 13px 16px;
     border-bottom: 0.5px solid var(--border);
     gap: 8px;
   }}
@@ -337,52 +382,93 @@ HTML_UI = f"""<!DOCTYPE html>
     background: transparent;
     color: var(--text);
     font-size: 16px;
+    line-height: 1.3;
     outline: none;
     padding: 2px 0;
   }}
+  input[type="url"]::placeholder {{
+    color: var(--tertiary);
+  }}
   .clear-btn {{
-    display: none;
     background: var(--segment-bg);
     color: var(--secondary);
     border: none;
     width: 24px;
     height: 24px;
     border-radius: 50%;
+    display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     flex-shrink: 0;
     padding: 0;
+    opacity: 0;
+    transform: scale(0.9);
+    pointer-events: none;
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }}
+  .clear-btn.visible {{
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }}
+  .clear-btn:active {{
+    transform: scale(0.88);
   }}
   .clear-btn svg {{
-    width: 12px;
-    height: 12px;
+    width: 11px;
+    height: 11px;
     stroke: currentColor;
-    stroke-width: 2.5;
+    stroke-width: 2.6;
     stroke-linecap: round;
   }}
+  /* Segmented control with GPU-composited sliding pill */
   .segmented {{
-    display: flex;
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     background: var(--segment-bg);
-    border-radius: 9px;
-    padding: 2px;
+    border-radius: 10px;
+    padding: 3px;
     margin: 12px 16px;
   }}
+  .segment-pill {{
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    background: var(--segment-active);
+    border-radius: 7.5px;
+    box-shadow: var(--segment-shadow);
+    transform: translate3d(0%, 0, 0);
+    transition: transform 240ms var(--ease-sheet), background-color 220ms var(--ease-out);
+    will-change: transform;
+    z-index: 0;
+    pointer-events: none;
+  }}
+  .segmented[data-mode="audio"] .segment-pill {{
+    transform: translate3d(100%, 0, 0);
+  }}
   .segmented button {{
-    flex: 1;
+    position: relative;
+    z-index: 1;
     border: none;
     background: transparent;
-    color: var(--text);
+    color: var(--secondary);
     font-size: 14px;
     font-weight: 500;
     padding: 7px 0;
-    border-radius: 7px;
-    transition: background 0.2s, box-shadow 0.2s;
+    border-radius: 7.5px;
+    cursor: pointer;
+    transition: color 180ms var(--ease-out), transform 120ms var(--ease-out);
   }}
   .segmented button.active {{
-    background: var(--segment-active);
+    color: var(--text);
     font-weight: 600;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  }}
+  .segmented button:active {{
+    transform: scale(0.97);
   }}
   .row {{
     display: flex;
@@ -393,10 +479,20 @@ HTML_UI = f"""<!DOCTYPE html>
     font-size: 16px;
   }}
   .row.no-border {{ border-top: none; }}
+  .mode-row {{
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+  }}
+  .mode-row.hidden {{
+    display: none;
+  }}
+  .mode-row.entering {{
+    opacity: 0;
+    transform: translateY(4px);
+  }}
   .update-row {{
     display: flex;
     flex-direction: column;
-    padding: 4px 16px;
+    padding: 2px 16px;
     border-top: 0.5px solid var(--border);
   }}
   .update-row.no-border {{ border-top: none; }}
@@ -405,25 +501,52 @@ HTML_UI = f"""<!DOCTYPE html>
     border: none;
     color: var(--secondary);
     font-size: 16px;
+    font-weight: 500;
     direction: rtl;
     outline: none;
+    cursor: pointer;
   }}
   .primary-btn, .secondary-btn, .danger-btn {{
     width: 100%;
     border: none;
     border-radius: 14px;
     padding: 15px;
-    font-size: 17px;
+    font-size: 16px;
     font-weight: 600;
+    letter-spacing: -0.01em;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
+    transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out), background-color 140ms var(--ease-out);
   }}
-  .primary-btn {{ background: var(--accent); color: #FFF; }}
-  .secondary-btn {{ background: var(--segment-bg); color: var(--text); margin-top: 12px; padding: 12px; font-size: 15px; }}
-  .danger-btn {{ background: rgba(255, 59, 48, 0.14); color: var(--danger); margin-top: 12px; padding: 12px; font-size: 15px; }}
+  .primary-btn {{
+    background: var(--accent);
+    color: #FFF;
+    box-shadow: 0 2px 8px rgba(0, 122, 255, 0.24);
+  }}
+  .primary-btn:active {{
+    transform: scale(0.97);
+    background: var(--accent-pressed);
+  }}
+  .secondary-btn {{
+    background: var(--segment-bg);
+    color: var(--text);
+    margin-top: 12px;
+    padding: 12px;
+    font-size: 15px;
+  }}
+  .secondary-btn:active, .danger-btn:active {{
+    transform: scale(0.97);
+  }}
+  .danger-btn {{
+    background: rgba(255, 59, 48, 0.12);
+    color: var(--danger);
+    margin-top: 12px;
+    padding: 12px;
+    font-size: 15px;
+  }}
   .link-btn {{
     width: 100%;
     background: transparent;
@@ -432,40 +555,74 @@ HTML_UI = f"""<!DOCTYPE html>
     font-size: 16px;
     font-weight: 500;
     text-align: left;
-    padding: 10px 0;
+    padding: 12px 0;
     cursor: pointer;
+    transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+  }}
+  .link-btn:active {{
+    opacity: 0.65;
+    transform: scale(0.985);
   }}
   .primary-btn svg, .secondary-btn svg {{
-    width: 19px;
-    height: 19px;
+    width: 18px;
+    height: 18px;
     stroke: currentColor;
     stroke-width: 2.3;
     stroke-linecap: round;
     stroke-linejoin: round;
     fill: none;
   }}
-  button:active {{ opacity: 0.72; }}
-  button:disabled {{ opacity: 0.45; }}
-  .status-card {{ padding: 16px; display: none; margin-top: 18px; }}
+  button:disabled {{
+    opacity: 0.45;
+    pointer-events: none;
+  }}
+  @media (hover: hover) and (pointer: fine) {{
+    .primary-btn:hover {{ filter: brightness(1.06); }}
+    .icon-btn:hover {{ opacity: 0.85; }}
+    .secondary-btn:hover {{ opacity: 0.9; }}
+    .link-btn:hover {{ opacity: 0.78; }}
+  }}
+  .status-card {{
+    padding: 16px;
+    margin-top: 16px;
+    display: none;
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+    transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out);
+  }}
+  .status-card.visible {{
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }}
   .status-header {{
     display: flex;
     justify-content: space-between;
+    align-items: center;
     font-size: 14px;
     font-weight: 600;
     margin-bottom: 10px;
+  }}
+  #status-pct {{
+    font-variant-numeric: tabular-nums;
+    color: var(--secondary);
   }}
   .progress-track {{
     width: 100%;
     height: 5px;
     background: var(--segment-bg);
-    border-radius: 3px;
+    border-radius: 99px;
     overflow: hidden;
   }}
   .progress-fill {{
     height: 100%;
-    width: 0%;
+    width: 100%;
     background: var(--accent);
-    transition: width 0.3s ease;
+    transform-origin: left center;
+    transform: scaleX(0);
+    transition: transform 240ms var(--ease-out), background-color 200ms var(--ease-out);
+  }}
+  .progress-fill.done {{
+    background: var(--success);
   }}
   .log {{
     margin-top: 10px;
@@ -487,10 +644,10 @@ HTML_UI = f"""<!DOCTYPE html>
   .slider {{
     position: absolute;
     cursor: pointer;
-    top: 0; left: 0; right: 0; bottom: 0;
+    inset: 0;
     background-color: var(--switch-off);
-    transition: 0.25s;
-    border-radius: 30px;
+    transition: background-color 200ms var(--ease-out);
+    border-radius: 99px;
   }}
   .slider:before {{
     position: absolute;
@@ -500,39 +657,82 @@ HTML_UI = f"""<!DOCTYPE html>
     left: 3px;
     bottom: 3px;
     background-color: white;
-    transition: 0.25s;
+    transition: transform 220ms var(--ease-sheet);
     border-radius: 50%;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.18);
   }}
   input:checked + .slider {{ background-color: var(--success); }}
   input:checked + .slider:before {{ transform: translateX(20px); }}
+  /* iOS Sheet modal with swipe-to-dismiss handle */
   .modal-backdrop {{
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.45);
-    display: none;
+    background: rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
     align-items: flex-end;
     justify-content: center;
     z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 220ms var(--ease-out);
   }}
-  .modal-backdrop.open {{ display: flex; }}
+  .modal-backdrop.open {{
+    opacity: 1;
+    pointer-events: auto;
+  }}
+  .modal-backdrop.dragging {{
+    transition: none;
+  }}
   .modal-sheet {{
     width: 100%;
     max-width: 440px;
     background: var(--bg);
-    border-radius: 20px 20px 0 0;
-    padding: 18px 16px calc(env(safe-area-inset-bottom, 20px) + 12px);
-    max-height: 85vh;
+    border-radius: 22px 22px 0 0;
+    padding: 0 16px calc(env(safe-area-inset-bottom, 20px) + 12px);
+    max-height: 86dvh;
     overflow-y: auto;
+    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.18);
+    transform: translateY(100%);
+    transition: transform 280ms var(--ease-sheet), background-color 220ms var(--ease-out);
+    will-change: transform;
+  }}
+  .modal-backdrop.open .modal-sheet {{
+    transform: translateY(0);
+  }}
+  .modal-sheet.dragging {{
+    transition: none;
+  }}
+  .sheet-drag-zone {{
+    padding: 10px 4px 14px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+  }}
+  .sheet-drag-zone:active {{
+    cursor: grabbing;
+  }}
+  .sheet-grabber {{
+    width: 36px;
+    height: 4px;
+    border-radius: 99px;
+    background: var(--tertiary);
+    opacity: 0.48;
+    margin: 0 auto 12px;
   }}
   .modal-header {{
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 14px;
-    padding: 0 4px;
   }}
-  .modal-header h2 {{ font-size: 20px; font-weight: 700; margin: 0; }}
+  .modal-header h2 {{
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }}
   .done-btn {{
     background: none;
     border: none;
@@ -540,7 +740,12 @@ HTML_UI = f"""<!DOCTYPE html>
     font-size: 17px;
     font-weight: 600;
     cursor: pointer;
-    padding: 4px;
+    padding: 4px 6px;
+    transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+  }}
+  .done-btn:active {{
+    opacity: 0.6;
+    transform: scale(0.95);
   }}
   .update-box {{
     font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -572,9 +777,24 @@ HTML_UI = f"""<!DOCTYPE html>
     fill: none;
     flex-shrink: 0;
   }}
+  .accordion {{
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 240ms var(--ease-sheet);
+  }}
+  .accordion.open {{
+    grid-template-rows: 1fr;
+  }}
+  .accordion-inner {{
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out);
+  }}
+  .accordion.open .accordion-inner {{
+    opacity: 1;
+  }}
   .shortcut-guide {{
-    display: none;
-    padding: 0 0 12px;
+    padding: 0 0 14px;
     font-size: 13px;
     color: var(--secondary);
     line-height: 1.45;
@@ -588,9 +808,9 @@ HTML_UI = f"""<!DOCTYPE html>
   .shortcut-icon {{
     width: 48px;
     height: 48px;
-    border-radius: 11px;
+    border-radius: 12px;
     display: block;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.18), 0 0 0 0.5px rgba(255,255,255,0.08);
     flex-shrink: 0;
     -webkit-touch-callout: default;
     -webkit-user-select: none;
@@ -613,6 +833,10 @@ HTML_UI = f"""<!DOCTYPE html>
     font-weight: 600;
     text-align: center;
     cursor: pointer;
+    transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out);
+  }}
+  .shortcut-actions button:active {{
+    transform: scale(0.96);
   }}
   .shortcut-actions .copy-cmd-btn {{
     background: var(--segment-bg);
@@ -625,9 +849,16 @@ HTML_UI = f"""<!DOCTYPE html>
   .version-footer {{
     text-align: center;
     font-size: 12px;
-    color: var(--secondary);
+    color: var(--tertiary);
     margin-top: 4px;
     padding-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }}
+  @media (prefers-reduced-motion: reduce) {{
+    *, *::before, *::after {{
+      transition-duration: 120ms !important;
+      animation-duration: 120ms !important;
+    }}
   }}
 </style>
 </head>
@@ -645,7 +876,7 @@ HTML_UI = f"""<!DOCTYPE html>
 
   <div class="card">
     <div class="input-row">
-      <input type="url" id="url" placeholder="Paste video URL..." autocomplete="off" oninput="toggleClear()" onfocus="autoFillClipboard()">
+      <input type="url" id="url" placeholder="Paste video URL..." autocomplete="off" oninput="toggleClear()">
       <button class="clear-btn" id="clear-btn" onclick="clearUrl()" aria-label="Clear URL">
         <svg viewBox="0 0 24 24">
           <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -653,11 +884,12 @@ HTML_UI = f"""<!DOCTYPE html>
         </svg>
       </button>
     </div>
-    <div class="segmented">
+    <div class="segmented" id="segmented" data-mode="video">
+      <div class="segment-pill"></div>
       <button id="mode-video" class="active" onclick="setMode('video')">Video</button>
       <button id="mode-audio" onclick="setMode('audio')">Audio</button>
     </div>
-    <div class="row" id="quality-row">
+    <div class="row mode-row" id="quality-row">
       <span>Quality</span>
       <select id="quality" onchange="savePrefs()">
         <option value="best">Best (MP4)</option>
@@ -665,7 +897,7 @@ HTML_UI = f"""<!DOCTYPE html>
         <option value="720">720p</option>
       </select>
     </div>
-    <div class="row" id="audio-fmt-row" style="display: none;">
+    <div class="row mode-row hidden" id="audio-fmt-row">
       <span>Audio Format</span>
       <select id="audio-fmt" onchange="savePrefs()">
         <option value="aac">AAC</option>
@@ -706,13 +938,23 @@ HTML_UI = f"""<!DOCTYPE html>
 
 <!-- Settings Sheet -->
 <div class="modal-backdrop" id="settings-modal" onclick="backdropClose(event)">
-  <div class="modal-sheet">
-    <div class="modal-header">
-      <h2>Settings</h2>
-      <button class="done-btn" onclick="closeSettings()">Done</button>
+  <div class="modal-sheet" id="settings-sheet">
+    <div class="sheet-drag-zone" id="sheet-drag-zone">
+      <div class="sheet-grabber"></div>
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <button class="done-btn" onclick="closeSettings()">Done</button>
+      </div>
     </div>
     <div class="card">
       <div class="row no-border">
+        <span>Dark Mode</span>
+        <label class="switch">
+          <input type="checkbox" id="opt-dark" onchange="toggleDarkMode()">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="row">
         <span>Embed Metadata</span>
         <label class="switch">
           <input type="checkbox" id="opt-metadata" onchange="savePrefs()">
@@ -730,23 +972,27 @@ HTML_UI = f"""<!DOCTYPE html>
     <div class="card">
       <div class="update-row no-border">
         <button class="link-btn" onclick="toggleShortcutGuide()">Add Shortcut to Home Screen</button>
-        <div class="shortcut-guide" id="shortcut-guide">
-          <div class="shortcut-header">
-            <img src="/icon.png" alt="yt-gui icon" class="shortcut-icon">
-            <div>
-              <strong style="color: var(--text);">Create Home Screen Shortcut</strong><br>
-              <span style="font-size: 12px; color: var(--secondary);">Long-press icon to save · iOS Shortcuts</span>
+        <div class="accordion" id="shortcut-accordion">
+          <div class="accordion-inner">
+            <div class="shortcut-guide">
+              <div class="shortcut-header">
+                <img src="/icon.png" alt="yt-gui icon" class="shortcut-icon">
+                <div>
+                  <strong style="color: var(--text);">Create Home Screen Shortcut</strong><br>
+                  <span style="font-size: 12px; color: var(--secondary);">Long-press icon to save · iOS Shortcuts</span>
+                </div>
+              </div>
+              <ol>
+                <li>Open <strong>Shortcuts</strong> and tap <strong>+</strong>.</li>
+                <li>Add <strong>a-Shell/a-Shell mini → Execute Command</strong>.</li>
+                <li>Paste <code>yt-gui</code> as the command.</li>
+                <li>Tap the shortcut title → <strong>Add to Home Screen</strong>.</li>
+              </ol>
+              <div class="shortcut-actions">
+                <button class="copy-cmd-btn" id="copy-cmd-btn" onclick="copyShortcutCmd()">Copy Command</button>
+                <button class="open-sc-btn" onclick="openShortcutsApp()">Open Shortcuts</button>
+              </div>
             </div>
-          </div>
-          <ol>
-            <li>Open <strong>Shortcuts</strong> and tap <strong>+</strong>.</li>
-            <li>Add <strong>a-Shell/a-Shell mini → Execute Command</strong>.</li>
-            <li>Paste <code>yt-gui</code> as the command.</li>
-            <li>Tap the shortcut title → <strong>Add to Home Screen</strong>.</li>
-          </ol>
-          <div class="shortcut-actions">
-            <button class="copy-cmd-btn" id="copy-cmd-btn" onclick="copyShortcutCmd()">Copy Command</button>
-            <button class="open-sc-btn" onclick="openShortcutsApp()">Open Shortcuts</button>
           </div>
         </div>
       </div>
@@ -773,13 +1019,33 @@ HTML_UI = f"""<!DOCTYPE html>
   let lastFilename = '';
   const APP_VERSION = '{APP_VERSION}';
 
+  function applyTheme(theme) {{
+    if (theme === 'dark' || theme === 'light') {{
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('opt-dark').checked = theme === 'dark';
+    }} else {{
+      document.documentElement.removeAttribute('data-theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.getElementById('opt-dark').checked = prefersDark;
+    }}
+  }}
+
+  function toggleDarkMode() {{
+    const isDark = document.getElementById('opt-dark').checked;
+    const theme = isDark ? 'dark' : 'light';
+    localStorage.setItem('ytgui_theme', theme);
+    applyTheme(theme);
+  }}
+
   function loadPrefs() {{
+    const savedTheme = localStorage.getItem('ytgui_theme');
+    applyTheme(savedTheme);
     mode = localStorage.getItem('ytgui_mode') || 'video';
     document.getElementById('quality').value = localStorage.getItem('ytgui_quality') || 'best';
     document.getElementById('audio-fmt').value = localStorage.getItem('ytgui_audio_fmt') || 'aac';
     document.getElementById('opt-metadata').checked = localStorage.getItem('ytgui_meta') === 'true';
     document.getElementById('opt-trim').checked = localStorage.getItem('ytgui_trim') === 'true';
-    applyModeUI();
+    applyModeUI(false);
   }}
 
   function savePrefs() {{
@@ -790,22 +1056,37 @@ HTML_UI = f"""<!DOCTYPE html>
     localStorage.setItem('ytgui_trim', document.getElementById('opt-trim').checked);
   }}
 
-  function applyModeUI() {{
+  function applyModeUI(animate = true) {{
+    document.getElementById('segmented').setAttribute('data-mode', mode);
     document.getElementById('mode-video').classList.toggle('active', mode === 'video');
     document.getElementById('mode-audio').classList.toggle('active', mode === 'audio');
-    document.getElementById('quality-row').style.display = mode === 'video' ? 'flex' : 'none';
-    document.getElementById('audio-fmt-row').style.display = mode === 'audio' ? 'flex' : 'none';
+    const qRow = document.getElementById('quality-row');
+    const aRow = document.getElementById('audio-fmt-row');
+    const showRow = mode === 'video' ? qRow : aRow;
+    const hideRow = mode === 'video' ? aRow : qRow;
+
+    hideRow.classList.add('hidden');
+    if (animate) {{
+      showRow.classList.add('entering');
+      showRow.classList.remove('hidden');
+      requestAnimationFrame(() => {{
+        requestAnimationFrame(() => showRow.classList.remove('entering'));
+      }});
+    }} else {{
+      showRow.classList.remove('hidden', 'entering');
+    }}
   }}
 
   function setMode(m) {{
+    if (m === mode) return;
     mode = m;
-    applyModeUI();
+    applyModeUI(true);
     savePrefs();
   }}
 
   function toggleClear() {{
     const val = document.getElementById('url').value;
-    document.getElementById('clear-btn').style.display = val.length > 0 ? 'flex' : 'none';
+    document.getElementById('clear-btn').classList.toggle('visible', val.length > 0);
   }}
 
   function clearUrl() {{
@@ -815,7 +1096,10 @@ HTML_UI = f"""<!DOCTYPE html>
     inp.focus();
   }}
 
-  async function autoFillClipboard() {{
+  // Check clipboard at most once per page load (never on focus/app switch)
+  async function autoFillClipboardOnce() {{
+    if (sessionStorage.getItem('ytgui_clip_checked') === '1') return;
+    sessionStorage.setItem('ytgui_clip_checked', '1');
     const inp = document.getElementById('url');
     if (inp.value.trim().length > 0) return;
     try {{
@@ -828,13 +1112,82 @@ HTML_UI = f"""<!DOCTYPE html>
     }} catch (e) {{}}
   }}
 
-  function openSettings() {{ document.getElementById('settings-modal').classList.add('open'); }}
-  function closeSettings() {{ document.getElementById('settings-modal').classList.remove('open'); }}
-  function backdropClose(e) {{ if (e.target.id === 'settings-modal') closeSettings(); }}
+  function openSettings() {{
+    const backdrop = document.getElementById('settings-modal');
+    const sheet = document.getElementById('settings-sheet');
+    sheet.style.transform = '';
+    backdrop.style.opacity = '';
+    backdrop.classList.add('open');
+  }}
+
+  function closeSettings() {{
+    const backdrop = document.getElementById('settings-modal');
+    const sheet = document.getElementById('settings-sheet');
+    sheet.classList.remove('dragging');
+    backdrop.classList.remove('dragging');
+    sheet.style.transform = '';
+    backdrop.style.opacity = '';
+    backdrop.classList.remove('open');
+  }}
+
+  function backdropClose(e) {{
+    if (e.target.id === 'settings-modal') closeSettings();
+  }}
+
+  // Swipe-to-dismiss gesture from top handle/header of Settings sheet
+  (function initSheetSwipe() {{
+    const dragZone = document.getElementById('sheet-drag-zone');
+    const backdrop = document.getElementById('settings-modal');
+    const sheet = document.getElementById('settings-sheet');
+    let startY = 0;
+    let currentY = 0;
+    let startTime = 0;
+    let isDragging = false;
+
+    dragZone.addEventListener('touchstart', (e) => {{
+      if (e.target.closest('.done-btn')) return;
+      startY = e.touches[0].clientY;
+      currentY = startY;
+      startTime = Date.now();
+      isDragging = true;
+      sheet.classList.add('dragging');
+      backdrop.classList.add('dragging');
+    }}, {{ passive: true }});
+
+    dragZone.addEventListener('touchmove', (e) => {{
+      if (!isDragging) return;
+      currentY = e.touches[0].clientY;
+      const deltaY = Math.max(0, currentY - startY);
+      if (deltaY > 0) {{
+        e.preventDefault();
+        sheet.style.transform = `translateY(${{deltaY}}px)`;
+        const progress = Math.min(deltaY / 360, 1);
+        backdrop.style.opacity = String(1 - progress * 0.65);
+      }}
+    }}, {{ passive: false }});
+
+    function endDrag() {{
+      if (!isDragging) return;
+      isDragging = false;
+      const deltaY = Math.max(0, currentY - startY);
+      const elapsed = Math.max(1, Date.now() - startTime);
+      const velocity = deltaY / elapsed;
+      sheet.classList.remove('dragging');
+      backdrop.classList.remove('dragging');
+      if (deltaY > 80 || velocity > 0.5) {{
+        closeSettings();
+      }} else {{
+        sheet.style.transform = '';
+        backdrop.style.opacity = '';
+      }}
+    }}
+
+    dragZone.addEventListener('touchend', endDrag, {{ passive: true }});
+    dragZone.addEventListener('touchcancel', endDrag, {{ passive: true }});
+  }})();
 
   function toggleShortcutGuide() {{
-    const el = document.getElementById('shortcut-guide');
-    el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    document.getElementById('shortcut-accordion').classList.toggle('open');
   }}
 
   async function copyShortcutCmd() {{
@@ -924,9 +1277,28 @@ HTML_UI = f"""<!DOCTYPE html>
     }}, 500);
   }}
 
+  function setProgress(pct, isDone = false) {{
+    const fill = document.getElementById('progress-fill');
+    const clamped = Math.max(0, Math.min(100, pct));
+    fill.style.transform = `scaleX(${{clamped / 100}})`;
+    fill.classList.toggle('done', isDone);
+    document.getElementById('status-pct').innerText = Math.round(clamped) + '%';
+  }}
+
+  function showStatusCard() {{
+    const card = document.getElementById('status-card');
+    card.style.display = 'block';
+    requestAnimationFrame(() => {{
+      requestAnimationFrame(() => card.classList.add('visible'));
+    }});
+  }}
+
   async function startDownload() {{
     const url = document.getElementById('url').value.trim();
-    if (!url) return;
+    if (!url) {{
+      document.getElementById('url').focus();
+      return;
+    }}
 
     const payload = {{
       url,
@@ -938,12 +1310,12 @@ HTML_UI = f"""<!DOCTYPE html>
     }};
 
     document.getElementById('dl-btn').disabled = true;
-    document.getElementById('status-card').style.display = 'block';
+    showStatusCard();
     document.getElementById('cancel-btn').style.display = 'flex';
+    document.getElementById('cancel-btn').disabled = false;
     document.getElementById('share-btn').style.display = 'none';
     document.getElementById('status-text').innerText = 'Starting...';
-    document.getElementById('status-pct').innerText = '0%';
-    document.getElementById('progress-fill').style.width = '0%';
+    setProgress(0, false);
 
     await fetch('/download', {{
       method: 'POST',
@@ -994,18 +1366,16 @@ HTML_UI = f"""<!DOCTYPE html>
   async function checkStatus() {{
     const res = await fetch('/status');
     const data = await res.json();
-    document.getElementById('progress-fill').style.width = data.progress + '%';
-    document.getElementById('status-pct').innerText = Math.round(data.progress) + '%';
     document.getElementById('status-log').innerText = data.log || '';
     if (data.filename) lastFilename = data.filename;
 
     if (data.status === 'downloading') {{
       document.getElementById('status-text').innerText = 'Downloading...';
+      setProgress(data.progress, false);
       document.getElementById('cancel-btn').disabled = false;
     }} else if (data.status === 'done') {{
       document.getElementById('status-text').innerText = 'Ready to share';
-      document.getElementById('progress-fill').style.width = '100%';
-      document.getElementById('status-pct').innerText = '100%';
+      setProgress(100, true);
       document.getElementById('dl-btn').disabled = false;
       document.getElementById('cancel-btn').style.display = 'none';
       document.getElementById('share-btn').style.display = 'flex';
@@ -1024,7 +1394,7 @@ HTML_UI = f"""<!DOCTYPE html>
   }}
 
   loadPrefs();
-  autoFillClipboard();
+  autoFillClipboardOnce();
 </script>
 </body>
 </html>
